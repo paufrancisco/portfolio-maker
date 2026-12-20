@@ -14,6 +14,7 @@ use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceChangeRequestController;
 use App\Http\Controllers\ServiceRequestController;
+use App\Http\Controllers\MyRequestsController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Models\Portfolio;
 use App\Models\Resume;
@@ -66,6 +67,8 @@ Route::get('/samples/portfolio/{key}', function (string $key) {
         'templates' => null,
     ]);
 })->whereIn('key', ['professional', 'pink', 'blue', 'showcase', 'minimal', 'editorial']);
+
+Route::get('/my/requests', [MyRequestsController::class, 'index'])->middleware('auth')->name('my.requests');
 
 Route::get('/dashboard', function (Request $request) {
     $portfolios = Portfolio::where('user_id', $request->user()->id)
