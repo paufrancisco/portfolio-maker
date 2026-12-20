@@ -69,6 +69,9 @@ const badgeClass = (status) => ({
                         <span v-if="r.quote_amount">
                             Quote: &#8369;{{ r.quote_amount }}
                         </span>
+                        <span v-if="r.meeting_at">
+                            Call: {{ r.meeting_at }}<template v-if="r.reschedule_pending"> (reschedule requested)</template>
+                        </span>
                         <span v-if="r.threads > 0">
                             {{ r.threads }} revision
                             {{ r.threads === 1 ? 'thread' : 'threads' }}

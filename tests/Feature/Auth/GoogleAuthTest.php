@@ -36,9 +36,9 @@ class GoogleAuthTest extends TestCase
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
     }
 
-    public function test_login_redirects_to_admin_login(): void
+    public function test_login_page_renders(): void
     {
-        $this->get('/login')->assertRedirect('/admin/login');
+        $this->get('/login')->assertOk();
     }
 
     public function test_redirect_goes_to_google(): void
@@ -104,7 +104,7 @@ class GoogleAuthTest extends TestCase
 
         $existing->refresh();
         $this->assertNotNull($existing->email_verified_at);
-        $this->post('/login', ['email' => 'student@example.com', 'password' => 'attacker-chosen']);
+        $this->post('/login', ['login' => 'student@example.com', 'password' => 'attacker-chosen']);
         $this->assertGuest();
     }
 

@@ -32,6 +32,7 @@ class ServiceRequestController extends Controller
         $validated = $request->validate([
             'type' => ['required', Rule::in(array_keys(ServiceRequest::TYPES))],
             'email' => ['required', 'email', 'max:150'],
+            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,30}$/'],
             'details' => ['required', 'string', 'min:10', 'max:5000'],
             'attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,zip,doc,docx,txt,png,jpg,jpeg'],
         ]);
@@ -46,10 +47,13 @@ class ServiceRequestController extends Controller
         $serviceRequest = ServiceRequest::create([
             'type' => $validated['type'],
             'email' => $validated['email'],
+            'phone' => $validated['phone'],
             'details' => $validated['details'],
             'attachment_path' => $path,
             'token' => Str::random(40),
         ]);
+
+        $this->ensureClientAccount($serviceRequest->email);
 
         $url = route('services.show', $serviceRequest->token);
 
@@ -71,7 +75,42 @@ class ServiceRequestController extends Controller
             report($e);
         }
 
-        return redirect()->route('services.show', $serviceRequest->token);
+        return redirect()->route('services.show', $serviceRequest->token)->with('submitted', true);
+    }
+
+    private function ensureClientAccount(string $email): void
+    {
+        try {
+            $email = Str::lower($email);
+
+            if (User::whereRaw('lower(email) = ?', [$email])->exists()) {
+                return;
+            }
+
+            $base = substr(preg_replace('/[^a-z0-9]/', '', Str::before($email, '@')), 0, 6) ?: 'user';
+            $username = $base;
+            $suffix = 2;
+
+            while (User::where('username', $username)->exists()) {
+                $username = $base.$suffix++;
+            }
+
+            $password = Str::password(12, symbols: false);
+
+            $user = new User([
+                'name' => Str::before($email, '@'),
+                'email' => $email,
+                'password' => $password,
+            ]);
+            $user->forceFill(['username' => $username, 'email_verified_at' => now()])->save();
+
+            Mail::raw(
+                "Your account on The Thesis Hub is ready.\n\nUsername: {$username}\n(You can also sign in with your email.)\nPassword: {$password}\n\nSign in here:\n".route('login')."\n\nChange your password from Profile after signing in.",
+                fn ($message) => $message->to($email)->subject('Your Thesis Hub account')
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function pay(Request $request, string $token): RedirectResponse
@@ -126,6 +165,37 @@ class ServiceRequestController extends Controller
         return redirect()->route('services.show', $serviceRequest->token)->with('status', 'Payment submitted.');
     }
 
+    public function reschedule(Request $request, string $token): RedirectResponse
+    {
+        $serviceRequest = ServiceRequest::where('token', $token)->firstOrFail();
+
+        abort_unless($serviceRequest->meeting_at, 422);
+
+        $validated = $request->validate([
+            'note' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+
+        $serviceRequest->update([
+            'reschedule_requested_at' => now(),
+            'reschedule_note' => $validated['note'],
+        ]);
+
+        try {
+            $admins = User::where('is_admin', true)->pluck('email')->all();
+
+            if ($admins) {
+                Mail::raw(
+                    "A client asked to reschedule.\n\nRequest: {$serviceRequest->typeLabel()}\nFrom: {$serviceRequest->email}\nPhone: {$serviceRequest->phone}\nCurrent time: {$serviceRequest->meetingAtLabel()}\n\nNote: {$validated['note']}\n\nSet a new time here:\n".route('admin.requests.show', $serviceRequest->id),
+                    fn ($message) => $message->to($admins)->subject('Reschedule requested')
+                );
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect()->route('services.show', $serviceRequest->token);
+    }
+
     public function show(string $token): Response
     {
         $serviceRequest = ServiceRequest::where('token', $token)->firstOrFail();
@@ -149,6 +219,7 @@ class ServiceRequestController extends Controller
 
         return Inertia::render('Services/Show', [
             'token' => $token,
+            'submitted' => (bool) session('submitted'),
             'changes' => $changes,
             'payment' => [
                 'qr_url' => config('portfolio.qr_path'),
@@ -159,6 +230,12 @@ class ServiceRequestController extends Controller
                 'status' => $serviceRequest->status,
                 'status_label' => $serviceRequest->statusLabel(),
                 'details' => $serviceRequest->details,
+                'email' => $serviceRequest->email,
+                'phone' => $serviceRequest->phone,
+                'meeting_url' => $serviceRequest->meeting_url,
+                'meeting_at_label' => $serviceRequest->meetingAtLabel(),
+                'reschedule_pending' => $serviceRequest->reschedule_requested_at !== null,
+                'reschedule_note' => $serviceRequest->reschedule_note,
                 'quote_amount' => $serviceRequest->quote_amount,
                 'quote_note' => $serviceRequest->quote_note,
                 'can_pay' => $serviceRequest->status === 'quoted',
