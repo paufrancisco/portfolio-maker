@@ -28,6 +28,7 @@ class ServiceRequestTest extends TestCase
         return array_merge([
             'type' => 'thesis_debug',
             'email' => 'student@example.com',
+            'phone' => '0917 123 4567',
             'details' => 'My Laravel login page returns a 419 error.',
         ], $overrides);
     }
@@ -72,5 +73,36 @@ class ServiceRequestTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('Services/Show'));
 
         $this->get(route('services.show', 'not-a-real-token'))->assertNotFound();
+    }
+
+    public function test_phone_is_required_and_validated(): void
+    {
+        $this->post(route('services.store'), $this->payload(['phone' => '']))
+            ->assertSessionHasErrors('phone');
+        $this->post(route('services.store'), $this->payload(['phone' => 'call me']))
+            ->assertSessionHasErrors('phone');
+
+        $this->assertSame(0, ServiceRequest::count());
+    }
+
+    public function test_phone_is_saved_with_the_request(): void
+    {
+        $this->post(route('services.store'), $this->payload());
+
+        $this->assertSame('0917 123 4567', ServiceRequest::firstOrFail()->phone);
+    }
+
+    public function test_confirmation_modal_shows_once_after_submitting(): void
+    {
+        $this->post(route('services.store'), $this->payload())
+            ->assertSessionHas('submitted', true);
+
+        $serviceRequest = ServiceRequest::firstOrFail();
+
+        $this->get(route('services.show', $serviceRequest->token))
+            ->assertInertia(fn (Assert $page) => $page->where('submitted', true));
+
+        $this->get(route('services.show', $serviceRequest->token))
+            ->assertInertia(fn (Assert $page) => $page->where('submitted', false));
     }
 }

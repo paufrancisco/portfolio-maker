@@ -24,7 +24,7 @@ class ServiceRequest extends Model
     ];
 
     protected $fillable = [
-        'type', 'email', 'details', 'attachment_path', 'token', 'status',
+        'type', 'email', 'phone', 'details', 'attachment_path', 'token', 'status',
         'quote_amount', 'quote_note', 'delivery_url', 'admin_note', 'paid_at',
         'payment_reference', 'payment_proof_path', 'payment_submitted_at',
     ];

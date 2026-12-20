@@ -10,6 +10,7 @@ const props = defineProps({
 const form = useForm({
     type: props.selectedType,
     email: props.email || '',
+    phone: '',
     details: '',
     attachment: null,
 });
@@ -44,6 +45,13 @@ const submit = () => form.post('/services/request');
                     <label class="block text-sm font-medium">Your email</label>
                     <input v-model="form.email" type="email" required class="mt-1 w-full rounded-lg border-gray-300 text-sm" />
                     <p v-if="form.errors.email" class="mt-1 text-xs text-red-600">{{ form.errors.email }}</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Contact number</label>
+                    <input v-model="form.phone" type="tel" required maxlength="30" placeholder="0917 123 4567" class="mt-1 w-full rounded-lg border-gray-300 text-sm" />
+                    <p class="mt-1 text-xs text-gray-500">We may call you to discuss your request. Your number is never shown publicly.</p>
+                    <p v-if="form.errors.phone" class="mt-1 text-xs text-red-600">{{ form.errors.phone }}</p>
                 </div>
 
                 <div>

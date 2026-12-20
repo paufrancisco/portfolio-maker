@@ -6,6 +6,29 @@
             <Link href="/" class="text-lg font-bold">The Thesis Hub</Link>
         </header>
 
+        <Modal :show="showSubmitted" max-width="md" @close="showSubmitted = false">
+            <div class="p-6">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">&#10003;</div>
+                <h2 class="mt-4 text-lg font-semibold text-gray-900">Your consultation was sent</h2>
+                <p class="mt-2 text-sm text-gray-600">
+                    We will review it and email you a price at
+                    <span class="font-medium">{{ serviceRequest.email }}</span>.
+                    <span v-if="serviceRequest.phone">We may also call you at <span class="font-medium">{{ serviceRequest.phone }}</span>.</span>
+                </p>
+                <div class="mt-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+                    <p class="font-medium">{{ serviceRequest.type_label }}</p>
+                    <p class="mt-1 line-clamp-3 whitespace-pre-line">{{ serviceRequest.details }}</p>
+                </div>
+                <button
+                    type="button"
+                    class="mt-5 w-full rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                    @click="showSubmitted = false"
+                >
+                    Got it
+                </button>
+            </div>
+        </Modal>
+
         <main class="mx-auto max-w-3xl px-6 pb-16">
             <h1 class="text-2xl font-bold">{{ serviceRequest.type_label }}</h1>
             <p class="mt-1 text-sm text-gray-500">Sent {{ serviceRequest.created_at }}</p>
@@ -196,14 +219,18 @@
 
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import Modal from '@/Components/Modal.vue';
 
 const props = defineProps({
     serviceRequest: Object,
     payment: Object,
     token: String,
+    submitted: { type: Boolean, default: false },
     changes: { type: Array, default: () => [] },
 });
 
+const showSubmitted = ref(props.submitted);
 const reviewForm = useForm({ name: '', rating: 5, comment: '' });
 const payForm = useForm({ reference_no: '', proof: null });
 const changeForm = useForm({ title: '', body: '' });

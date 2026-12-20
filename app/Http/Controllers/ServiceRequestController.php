@@ -32,6 +32,7 @@ class ServiceRequestController extends Controller
         $validated = $request->validate([
             'type' => ['required', Rule::in(array_keys(ServiceRequest::TYPES))],
             'email' => ['required', 'email', 'max:150'],
+            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,30}$/'],
             'details' => ['required', 'string', 'min:10', 'max:5000'],
             'attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,zip,doc,docx,txt,png,jpg,jpeg'],
         ]);
@@ -46,6 +47,7 @@ class ServiceRequestController extends Controller
         $serviceRequest = ServiceRequest::create([
             'type' => $validated['type'],
             'email' => $validated['email'],
+            'phone' => $validated['phone'],
             'details' => $validated['details'],
             'attachment_path' => $path,
             'token' => Str::random(40),
@@ -71,7 +73,7 @@ class ServiceRequestController extends Controller
             report($e);
         }
 
-        return redirect()->route('services.show', $serviceRequest->token);
+        return redirect()->route('services.show', $serviceRequest->token)->with('submitted', true);
     }
 
     public function pay(Request $request, string $token): RedirectResponse
@@ -149,6 +151,7 @@ class ServiceRequestController extends Controller
 
         return Inertia::render('Services/Show', [
             'token' => $token,
+            'submitted' => (bool) session('submitted'),
             'changes' => $changes,
             'payment' => [
                 'qr_url' => config('portfolio.qr_path'),
@@ -159,6 +162,8 @@ class ServiceRequestController extends Controller
                 'status' => $serviceRequest->status,
                 'status_label' => $serviceRequest->statusLabel(),
                 'details' => $serviceRequest->details,
+                'email' => $serviceRequest->email,
+                'phone' => $serviceRequest->phone,
                 'quote_amount' => $serviceRequest->quote_amount,
                 'quote_note' => $serviceRequest->quote_note,
                 'can_pay' => $serviceRequest->status === 'quoted',
