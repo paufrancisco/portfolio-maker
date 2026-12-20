@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ServiceRequest extends Model
 {
@@ -33,6 +34,11 @@ class ServiceRequest extends Model
         'paid_at' => 'datetime',
         'payment_submitted_at' => 'datetime',
     ];
+
+    public function changeRequests(): HasMany
+    {
+        return $this->hasMany(ChangeRequest::class);
+    }
 
     public function typeLabel(): string
     {

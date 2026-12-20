@@ -3,7 +3,7 @@
 
     <div class="min-h-screen bg-gray-50 text-gray-800">
         <header class="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
-            <Link href="/" class="text-lg font-bold">CampusCraft</Link>
+            <Link href="/" class="text-lg font-bold">Thesis Hub PH</Link>
         </header>
 
         <main class="mx-auto max-w-3xl px-6 pb-16">
@@ -95,6 +95,46 @@
                 <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ serviceRequest.details }}</p>
             </div>
 
+            <!-- Revisions and follow-ups -->
+            <div v-if="serviceRequest.can_request_change || changes.length" class="mt-6 space-y-4 rounded-xl border bg-white p-6 shadow-sm">
+                <h2 class="text-sm font-medium">Revisions and follow-ups</h2>
+
+                <ul v-if="changes.length" class="divide-y">
+                    <li v-for="c in changes" :key="c.id">
+                        <Link
+                            :href="route('services.changes.show', [token, c.id])"
+                            class="flex items-center justify-between gap-3 py-3 text-sm hover:bg-gray-50"
+                        >
+                            <span class="font-medium">
+                                {{ c.title }}
+                                <span v-if="c.unread" class="ml-2 rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">New</span>
+                            </span>
+                            <span class="text-xs text-gray-500">{{ c.status_label }}</span>
+                        </Link>
+                    </li>
+                </ul>
+
+                <form v-if="serviceRequest.can_request_change" class="space-y-3" @submit.prevent="submitChange">
+                    <div>
+                        <label class="block text-sm font-medium">What needs to change?</label>
+                        <input v-model="changeForm.title" type="text" required maxlength="120" class="mt-1 w-full rounded-lg border-gray-300 text-sm" />
+                        <p v-if="changeForm.errors.title" class="mt-1 text-xs text-red-600">{{ changeForm.errors.title }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Details</label>
+                        <textarea v-model="changeForm.body" rows="3" required minlength="10" maxlength="2000" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></textarea>
+                        <p v-if="changeForm.errors.body" class="mt-1 text-xs text-red-600">{{ changeForm.errors.body }}</p>
+                    </div>
+                    <button
+                        type="submit"
+                        :disabled="changeForm.processing"
+                        class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+                    >
+                        {{ changeForm.processing ? 'Sending...' : 'Send request' }}
+                    </button>
+                </form>
+            </div>
+
             <!-- Review: only after delivery -->
             <div v-if="serviceRequest.review" class="mt-6 rounded-xl border bg-white p-6 shadow-sm">
                 <h2 class="text-sm font-medium">Your review</h2>
@@ -161,11 +201,18 @@ const props = defineProps({
     serviceRequest: Object,
     payment: Object,
     token: String,
+    changes: { type: Array, default: () => [] },
 });
 
 const reviewForm = useForm({ name: '', rating: 5, comment: '' });
 const payForm = useForm({ reference_no: '', proof: null });
+const changeForm = useForm({ title: '', body: '' });
 
+const submitChange = () =>
+    changeForm.post(route('services.changes.store', props.token), {
+        preserveScroll: true,
+        onSuccess: () => changeForm.reset(),
+    });
 const submitReview = () => reviewForm.post(`${window.location.pathname}/review`);
 const submitPayment = () =>
     payForm.post(`${window.location.pathname}/payment`, {

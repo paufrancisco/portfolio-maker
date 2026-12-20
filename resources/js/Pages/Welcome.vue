@@ -45,7 +45,7 @@ function stars(n) {
     return '★'.repeat(n) + '☆'.repeat(5 - n);
 }
 
-const siteName = 'CampusCraft';
+const siteName = 'Thesis Hub PH';
 const contactEmail = 'francisco.pfa.pf@gmail.com';
 
 const thesisForm = useForm({ email: '', type: 'thesis_build' });
@@ -109,7 +109,7 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
                 <div class="mx-auto max-w-4xl px-6 py-16 text-center sm:py-24">
                     <p class="text-sm font-medium uppercase tracking-wide text-blue-600">Made for students and graduates</p>
                     <h1 class="mt-4 text-4xl font-bold leading-tight sm:text-5xl">
-                        Your portfolio, resume, thesis help and tutoring. All in one place.
+                        Thesis help and tutoring for students. Plus tools for your portfolio and resume.
                     </h1>
                     <p class="mx-auto mt-5 max-w-2xl text-lg text-gray-600">
                         Choose what you need, enter your email, and we take it from there. No account needed.
@@ -144,7 +144,7 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
                 <h2 class="text-center text-3xl font-bold">What do you need help with?</h2>
                 <p class="mt-3 text-center text-gray-600">Pick a service and enter your email.</p>
 
-                <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                <div class="mt-10 grid gap-6 md:grid-cols-2">
                     <!-- Thesis consultation -->
                     <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm">
                         <h3 class="text-xl font-semibold">Thesis Consultation</h3>
@@ -203,6 +203,10 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
                         </form>
                     </div>
 
+                </div>
+
+                <h3 class="mt-14 text-center text-lg font-semibold text-gray-700">More tools</h3>
+                <div class="mt-5 grid gap-6 md:grid-cols-2">
                     <!-- Online portfolio -->
                     <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm">
                         <h3 class="text-xl font-semibold">Online Portfolio</h3>

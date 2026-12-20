@@ -23,6 +23,7 @@ class ChangeRequest extends Model
 
     protected $fillable = [
         'portfolio_id',
+        'service_request_id',
         'user_id',
         'title',
         'type',
@@ -51,6 +52,11 @@ class ChangeRequest extends Model
         return $this->belongsTo(Portfolio::class);
     }
 
+    public function serviceRequest(): BelongsTo
+    {
+        return $this->belongsTo(ServiceRequest::class);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -59,6 +65,20 @@ class ChangeRequest extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(ChangeRequestMessage::class);
+    }
+
+    public function customerEmail(): ?string
+    {
+        return $this->serviceRequest?->email ?? $this->user?->email;
+    }
+
+    public function customerUrl(): string
+    {
+        if ($this->service_request_id) {
+            return route('services.changes.show', [$this->serviceRequest->token, $this->id]);
+        }
+
+        return route('change-requests.show', $this);
     }
 
     public function statusLabel(): string

@@ -132,7 +132,24 @@ class ServiceRequestController extends Controller
 
         $review = Review::where('service_request_id', $serviceRequest->id)->first();
 
+        $changes = $serviceRequest->changeRequests()
+            ->latest('last_message_at')
+            ->get()
+            ->map(fn ($cr) => [
+                'id' => $cr->id,
+                'title' => $cr->title,
+                'status' => $cr->status,
+                'status_label' => $cr->statusLabel(),
+                'type_label' => $cr->typeLabel(),
+                'quote_amount' => $cr->quote_amount,
+                'unread' => $cr->last_message_at !== null
+                    && ($cr->customer_read_at === null || $cr->customer_read_at->lt($cr->last_message_at)),
+            ])
+            ->values();
+
         return Inertia::render('Services/Show', [
+            'token' => $token,
+            'changes' => $changes,
             'payment' => [
                 'qr_url' => config('portfolio.qr_path'),
                 'wallet_label' => config('portfolio.wallet_label'),
@@ -145,6 +162,7 @@ class ServiceRequestController extends Controller
                 'quote_amount' => $serviceRequest->quote_amount,
                 'quote_note' => $serviceRequest->quote_note,
                 'can_pay' => $serviceRequest->status === 'quoted',
+                'can_request_change' => in_array($serviceRequest->status, ['paid', 'delivered'], true),
                 'payment_reference' => $serviceRequest->payment_reference,
                 'payment_note' => $serviceRequest->status === 'quoted' ? $serviceRequest->admin_note : null,
                 'delivery_url' => $serviceRequest->status === 'delivered' ? $serviceRequest->delivery_url : null,

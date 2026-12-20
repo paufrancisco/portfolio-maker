@@ -18,16 +18,16 @@ class ChangeRequestController extends Controller
 {
     public function index(): Response
     {
-        $changeRequests = ChangeRequest::with(['portfolio', 'user'])
+        $changeRequests = ChangeRequest::with(['portfolio', 'user', 'serviceRequest'])
             ->orderByRaw('case when admin_read_at is null or admin_read_at < last_message_at then 0 else 1 end')
             ->latest('last_message_at')
             ->get()
             ->map(fn (ChangeRequest $cr) => [
                 'id' => $cr->id,
                 'title' => $cr->title,
-                'client' => $cr->user->name,
-                'email' => $cr->user->email,
-                'portfolio' => $cr->portfolio->data['name'] ?? 'Untitled portfolio',
+                'client' => $cr->user?->name ?? $cr->customerEmail(),
+                'email' => $cr->customerEmail(),
+                'portfolio' => $cr->portfolio?->data['name'] ?? $cr->serviceRequest?->typeLabel() ?? 'Untitled',
                 'status' => $cr->status,
                 'status_label' => $cr->statusLabel(),
                 'type_label' => $cr->typeLabel(),
@@ -45,7 +45,7 @@ class ChangeRequestController extends Controller
     public function show(ChangeRequest $changeRequest): Response
     {
         $changeRequest->update(['admin_read_at' => now()]);
-        $changeRequest->load(['portfolio', 'user']);
+        $changeRequest->load(['portfolio', 'user', 'serviceRequest']);
 
         $messages = $changeRequest->messages()
             ->with('user')
@@ -65,10 +65,10 @@ class ChangeRequestController extends Controller
             'changeRequest' => [
                 'id' => $changeRequest->id,
                 'title' => $changeRequest->title,
-                'client' => $changeRequest->user->name,
-                'email' => $changeRequest->user->email,
-                'portfolio' => $changeRequest->portfolio->data['name'] ?? 'Untitled portfolio',
-                'preview_url' => route('admin.portfolios.preview', $changeRequest->portfolio_id),
+                'client' => $changeRequest->user?->name ?? $changeRequest->customerEmail(),
+                'email' => $changeRequest->customerEmail(),
+                'portfolio' => $changeRequest->portfolio?->data['name'] ?? $changeRequest->serviceRequest?->typeLabel() ?? 'Untitled',
+                'preview_url' => $changeRequest->portfolio_id ? route('admin.portfolios.preview', $changeRequest->portfolio_id) : null,
                 'status' => $changeRequest->status,
                 'status_label' => $changeRequest->statusLabel(),
                 'type' => $changeRequest->type,
@@ -111,7 +111,7 @@ class ChangeRequestController extends Controller
             'New reply on your change request',
             "There is a new reply on \"{$changeRequest->title}\":\n\n"
             .Str::limit($validated['body'], 300)
-            ."\n\nOpen the thread here:\n".route('change-requests.show', $changeRequest)
+            ."\n\nOpen the thread here:\n".$changeRequest->customerUrl()
         );
 
         return back();
@@ -167,7 +167,7 @@ class ChangeRequestController extends Controller
             $body .= "\nNote: {$note}\n";
         }
 
-        $body .= "\nSee the details here:\n".route('change-requests.show', $changeRequest);
+        $body .= "\nSee the details here:\n".$changeRequest->customerUrl();
 
         ChangeRequestNotifier::toCustomer($changeRequest, 'Update on your change request', $body);
 

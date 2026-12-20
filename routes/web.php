@@ -12,6 +12,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicPortfolioController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ServiceChangeRequestController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Models\Portfolio;
@@ -152,6 +153,9 @@ Route::post('/services/{token}/review', [ReviewController::class, 'store'])->mid
 Route::post('/reviews', [ReviewController::class, 'storePublic'])->middleware('throttle:3,10')->name('reviews.store');
 Route::post('/services/{token}/payment', [ServiceRequestController::class, 'pay'])->middleware('throttle:5,1')->name('services.pay');
 Route::get('/services/{token}', [ServiceRequestController::class, 'show'])->middleware('throttle:60,1')->name('services.show');
+Route::post('/services/{token}/changes', [ServiceChangeRequestController::class, 'store'])->middleware('throttle:10,10')->name('services.changes.store');
+Route::get('/services/{token}/changes/{changeRequestId}', [ServiceChangeRequestController::class, 'show'])->whereNumber('changeRequestId')->middleware('throttle:60,1')->name('services.changes.show');
+Route::post('/services/{token}/changes/{changeRequestId}/reply', [ServiceChangeRequestController::class, 'reply'])->whereNumber('changeRequestId')->middleware('throttle:30,10')->name('services.changes.reply');
 Route::get('/terms', fn () => Inertia::render('Legal/Show', ['page' => 'terms']))->name('legal.terms');
 Route::get('/privacy', fn () => Inertia::render('Legal/Show', ['page' => 'privacy']))->name('legal.privacy');
 
