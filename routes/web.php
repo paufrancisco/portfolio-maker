@@ -128,6 +128,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/requests', [AdminServiceRequestController::class, 'index'])->name('admin.requests.index');
         Route::get('/requests/{serviceRequest}', [AdminServiceRequestController::class, 'show'])->name('admin.requests.show');
         Route::post('/requests/{serviceRequest}/quote', [AdminServiceRequestController::class, 'quote'])->name('admin.requests.quote');
+        Route::post('/requests/{serviceRequest}/schedule', [AdminServiceRequestController::class, 'schedule'])->name('admin.requests.schedule');
         Route::post('/requests/{serviceRequest}/payment/approve', [AdminServiceRequestController::class, 'approvePayment'])->name('admin.requests.payment.approve');
         Route::post('/requests/{serviceRequest}/payment/reject', [AdminServiceRequestController::class, 'rejectPayment'])->name('admin.requests.payment.reject');
         Route::post('/requests/{serviceRequest}/deliver', [AdminServiceRequestController::class, 'deliver'])->name('admin.requests.deliver');
@@ -155,6 +156,7 @@ Route::post('/services/request', [ServiceRequestController::class, 'store'])->mi
 Route::post('/services/{token}/review', [ReviewController::class, 'store'])->middleware('throttle:5,1')->name('services.review');
 Route::post('/reviews', [ReviewController::class, 'storePublic'])->middleware('throttle:3,10')->name('reviews.store');
 Route::post('/services/{token}/payment', [ServiceRequestController::class, 'pay'])->middleware('throttle:5,1')->name('services.pay');
+Route::post('/services/{token}/reschedule', [ServiceRequestController::class, 'reschedule'])->middleware('throttle:5,1')->name('services.reschedule');
 Route::get('/services/{token}', [ServiceRequestController::class, 'show'])->middleware('throttle:60,1')->name('services.show');
 Route::post('/services/{token}/changes', [ServiceChangeRequestController::class, 'store'])->middleware('throttle:10,10')->name('services.changes.store');
 Route::get('/services/{token}/changes/{changeRequestId}', [ServiceChangeRequestController::class, 'show'])->whereNumber('changeRequestId')->middleware('throttle:60,1')->name('services.changes.show');

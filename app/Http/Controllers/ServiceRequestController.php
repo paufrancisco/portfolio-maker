@@ -165,6 +165,37 @@ class ServiceRequestController extends Controller
         return redirect()->route('services.show', $serviceRequest->token)->with('status', 'Payment submitted.');
     }
 
+    public function reschedule(Request $request, string $token): RedirectResponse
+    {
+        $serviceRequest = ServiceRequest::where('token', $token)->firstOrFail();
+
+        abort_unless($serviceRequest->meeting_at, 422);
+
+        $validated = $request->validate([
+            'note' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+
+        $serviceRequest->update([
+            'reschedule_requested_at' => now(),
+            'reschedule_note' => $validated['note'],
+        ]);
+
+        try {
+            $admins = User::where('is_admin', true)->pluck('email')->all();
+
+            if ($admins) {
+                Mail::raw(
+                    "A client asked to reschedule.\n\nRequest: {$serviceRequest->typeLabel()}\nFrom: {$serviceRequest->email}\nPhone: {$serviceRequest->phone}\nCurrent time: {$serviceRequest->meetingAtLabel()}\n\nNote: {$validated['note']}\n\nSet a new time here:\n".route('admin.requests.show', $serviceRequest->id),
+                    fn ($message) => $message->to($admins)->subject('Reschedule requested')
+                );
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect()->route('services.show', $serviceRequest->token);
+    }
+
     public function show(string $token): Response
     {
         $serviceRequest = ServiceRequest::where('token', $token)->firstOrFail();
@@ -201,6 +232,10 @@ class ServiceRequestController extends Controller
                 'details' => $serviceRequest->details,
                 'email' => $serviceRequest->email,
                 'phone' => $serviceRequest->phone,
+                'meeting_url' => $serviceRequest->meeting_url,
+                'meeting_at_label' => $serviceRequest->meetingAtLabel(),
+                'reschedule_pending' => $serviceRequest->reschedule_requested_at !== null,
+                'reschedule_note' => $serviceRequest->reschedule_note,
                 'quote_amount' => $serviceRequest->quote_amount,
                 'quote_note' => $serviceRequest->quote_note,
                 'can_pay' => $serviceRequest->status === 'quoted',

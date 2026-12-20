@@ -25,6 +25,8 @@ class MyRequestsController extends Controller
                 'status_label' => $r->statusLabel(),
                 'quote_amount' => $r->quote_amount,
                 'threads' => $r->change_requests_count,
+                'meeting_at' => $r->meetingAtLabel(),
+                'reschedule_pending' => $r->reschedule_requested_at !== null,
                 'created_at' => $r->created_at->toDateString(),
                 'url' => route('services.show', $r->token),
             ]);

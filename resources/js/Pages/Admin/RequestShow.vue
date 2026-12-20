@@ -14,6 +14,7 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="font-medium">{{ serviceRequest.email }}</p>
+                            <p v-if="serviceRequest.phone" class="text-sm text-gray-700">{{ serviceRequest.phone }}</p>
                             <p class="text-xs text-gray-500">{{ serviceRequest.created_at }}</p>
                         </div>
                         <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium">{{ serviceRequest.status_label }}</span>
@@ -36,6 +37,26 @@
                         <a :href="serviceRequest.status_url" target="_blank" rel="noopener" class="text-blue-600">{{ serviceRequest.status_url }}</a>
                     </p>
                 </div>
+
+                <!-- Google Meet call -->
+                <form
+                    v-if="serviceRequest.status !== 'rejected'"
+                    class="space-y-3 rounded-lg bg-white p-6 shadow-sm"
+                    @submit.prevent="saveSchedule"
+                >
+                    <h3 class="font-medium">Google Meet call</h3>
+                    <p v-if="serviceRequest.reschedule_requested_at" class="rounded-lg bg-yellow-50 p-3 text-sm text-yellow-800">
+                        Client asked to reschedule ({{ serviceRequest.reschedule_requested_at }}): {{ serviceRequest.reschedule_note }}
+                    </p>
+                    <input v-model="scheduleForm.meeting_url" type="url" required placeholder="https://meet.google.com/..." class="w-full rounded-lg border-gray-300 text-sm" />
+                    <p v-if="scheduleForm.errors.meeting_url" class="text-xs text-red-600">{{ scheduleForm.errors.meeting_url }}</p>
+                    <input v-model="scheduleForm.meeting_at" type="datetime-local" required class="w-full rounded-lg border-gray-300 text-sm" />
+                    <p class="text-xs text-gray-500">Philippine time. The client gets an email with the link and time.</p>
+                    <p v-if="scheduleForm.errors.meeting_at" class="text-xs text-red-600">{{ scheduleForm.errors.meeting_at }}</p>
+                    <button type="submit" :disabled="scheduleForm.processing" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50">
+                        {{ serviceRequest.meeting_url ? 'Update schedule and email the client' : 'Set schedule and email the client' }}
+                    </button>
+                </form>
 
                 <!-- Quote -->
                 <form
@@ -138,10 +159,15 @@ const quoteForm = useForm({
     quote_note: props.serviceRequest.quote_note || '',
 });
 const deliverForm = useForm({ delivery_url: '' });
+const scheduleForm = useForm({
+    meeting_url: props.serviceRequest.meeting_url || '',
+    meeting_at: props.serviceRequest.meeting_at_input || '',
+});
 const rejectForm = useForm({ admin_note: '' });
 const paymentRejectForm = useForm({ admin_note: '' });
 
 const sendQuote = () => quoteForm.post(`${base}/quote`, { preserveScroll: true });
+const saveSchedule = () => scheduleForm.post(`${base}/schedule`, { preserveScroll: true });
 const deliver = () => deliverForm.post(`${base}/deliver`, { preserveScroll: true });
 const reject = () => rejectForm.post(`${base}/reject`, { preserveScroll: true });
 

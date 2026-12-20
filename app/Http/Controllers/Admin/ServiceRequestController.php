@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ServiceRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -39,6 +40,11 @@ class ServiceRequestController extends Controller
                 'id' => $serviceRequest->id,
                 'type_label' => $serviceRequest->typeLabel(),
                 'email' => $serviceRequest->email,
+                'phone' => $serviceRequest->phone,
+                'meeting_url' => $serviceRequest->meeting_url,
+                'meeting_at_input' => $serviceRequest->meetingAtInput(),
+                'reschedule_requested_at' => $serviceRequest->reschedule_requested_at?->timezone(ServiceRequest::TIMEZONE)->toDayDateTimeString(),
+                'reschedule_note' => $serviceRequest->reschedule_note,
                 'status' => $serviceRequest->status,
                 'status_label' => $serviceRequest->statusLabel(),
                 'details' => $serviceRequest->details,
@@ -77,6 +83,33 @@ class ServiceRequestController extends Controller
             "We reviewed your request ({$serviceRequest->typeLabel()}).\n\nPrice: {$serviceRequest->quote_amount}\n"
             .($serviceRequest->quote_note ? "\nNote: {$serviceRequest->quote_note}\n" : '')
             ."\nSee the details and your status here:\n".route('services.show', $serviceRequest->token)
+        );
+
+        return back();
+    }
+
+    public function schedule(Request $request, ServiceRequest $serviceRequest): RedirectResponse
+    {
+        abort_if($serviceRequest->status === 'rejected', 422);
+
+        $validated = $request->validate([
+            'meeting_url' => ['required', 'url:http,https', 'max:500'],
+            'meeting_at' => ['required', 'date_format:Y-m-d\TH:i'],
+        ]);
+
+        $serviceRequest->update([
+            'meeting_url' => $validated['meeting_url'],
+            'meeting_at' => Carbon::createFromFormat('!Y-m-d\TH:i', $validated['meeting_at'], ServiceRequest::TIMEZONE)
+                ->setTimezone(config('app.timezone')),
+            'reschedule_requested_at' => null,
+            'reschedule_note' => null,
+        ]);
+
+        $this->notify(
+            $serviceRequest,
+            'Your call is scheduled',
+            "Your call about {$serviceRequest->typeLabel()} is scheduled.\n\nWhen: {$serviceRequest->meetingAtLabel()}\nGoogle Meet: {$serviceRequest->meeting_url}\n\n"
+            ."Need another time? You can ask for a reschedule here:\n".route('services.show', $serviceRequest->token)
         );
 
         return back();

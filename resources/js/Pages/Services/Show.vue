@@ -69,6 +69,37 @@
                 </a>
             </div>
 
+            <!-- Scheduled call -->
+            <div v-if="serviceRequest.meeting_url" class="mt-6 space-y-3 rounded-xl border bg-white p-6 shadow-sm">
+                <h2 class="text-sm font-medium">Your call</h2>
+                <p class="text-sm text-gray-700">{{ serviceRequest.meeting_at_label }}</p>
+                <a
+                    :href="serviceRequest.meeting_url"
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500"
+                >
+                    Join Google Meet
+                </a>
+
+                <p v-if="serviceRequest.reschedule_pending" class="rounded-lg bg-yellow-50 p-3 text-sm text-yellow-800">
+                    Reschedule requested: {{ serviceRequest.reschedule_note }}. We will confirm a new time by email.
+                </p>
+
+                <form v-else class="space-y-2 border-t pt-3" @submit.prevent="submitReschedule">
+                    <label class="block text-sm font-medium">Need another time?</label>
+                    <textarea v-model="rescheduleForm.note" rows="2" required minlength="5" maxlength="500" placeholder="Tell us when you are free" class="w-full rounded-lg border-gray-300 text-sm"></textarea>
+                    <p v-if="rescheduleForm.errors.note" class="text-xs text-red-600">{{ rescheduleForm.errors.note }}</p>
+                    <button
+                        type="submit"
+                        :disabled="rescheduleForm.processing"
+                        class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+                    >
+                        Request reschedule
+                    </button>
+                </form>
+            </div>
+
             <!-- Pay now: only while quoted -->
             <div v-if="serviceRequest.can_pay" class="mt-6 space-y-4 rounded-xl border bg-white p-6 shadow-sm">
                 <h2 class="text-sm font-medium">Pay to get started</h2>
@@ -234,11 +265,17 @@ const showSubmitted = ref(props.submitted);
 const reviewForm = useForm({ name: '', rating: 5, comment: '' });
 const payForm = useForm({ reference_no: '', proof: null });
 const changeForm = useForm({ title: '', body: '' });
+const rescheduleForm = useForm({ note: '' });
 
 const submitChange = () =>
     changeForm.post(route('services.changes.store', props.token), {
         preserveScroll: true,
         onSuccess: () => changeForm.reset(),
+    });
+const submitReschedule = () =>
+    rescheduleForm.post(route('services.reschedule', props.token), {
+        preserveScroll: true,
+        onSuccess: () => rescheduleForm.reset(),
     });
 const submitReview = () => reviewForm.post(`${window.location.pathname}/review`);
 const submitPayment = () =>
