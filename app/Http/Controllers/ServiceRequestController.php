@@ -53,6 +53,8 @@ class ServiceRequestController extends Controller
             'token' => Str::random(40),
         ]);
 
+        $this->ensureClientAccount($serviceRequest->email);
+
         $url = route('services.show', $serviceRequest->token);
 
         try {
@@ -74,6 +76,41 @@ class ServiceRequestController extends Controller
         }
 
         return redirect()->route('services.show', $serviceRequest->token)->with('submitted', true);
+    }
+
+    private function ensureClientAccount(string $email): void
+    {
+        try {
+            $email = Str::lower($email);
+
+            if (User::whereRaw('lower(email) = ?', [$email])->exists()) {
+                return;
+            }
+
+            $base = substr(preg_replace('/[^a-z0-9]/', '', Str::before($email, '@')), 0, 6) ?: 'user';
+            $username = $base;
+            $suffix = 2;
+
+            while (User::where('username', $username)->exists()) {
+                $username = $base.$suffix++;
+            }
+
+            $password = Str::password(12, symbols: false);
+
+            $user = new User([
+                'name' => Str::before($email, '@'),
+                'email' => $email,
+                'password' => $password,
+            ]);
+            $user->forceFill(['username' => $username, 'email_verified_at' => now()])->save();
+
+            Mail::raw(
+                "Your account on The Thesis Hub is ready.\n\nUsername: {$username}\n(You can also sign in with your email.)\nPassword: {$password}\n\nSign in here:\n".route('login')."\n\nChange your password from Profile after signing in.",
+                fn ($message) => $message->to($email)->subject('Your Thesis Hub account')
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function pay(Request $request, string $token): RedirectResponse

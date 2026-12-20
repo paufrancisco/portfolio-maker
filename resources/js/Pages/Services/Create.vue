@@ -29,7 +29,7 @@ const submit = () => form.post('/services/request');
         <main class="mx-auto max-w-3xl px-6 pb-16">
             <h1 class="text-2xl font-bold">Request a service</h1>
             <p class="mt-2 text-sm text-gray-600">
-                Tell us what you need. We will review it and send you a price by email. No account needed.
+                Tell us what you need. We will review it and send you a price by email. We will also create a free account so you can follow your request.
             </p>
 
             <form class="mt-6 space-y-5 rounded-xl border bg-white p-6 shadow-sm" @submit.prevent="submit">
