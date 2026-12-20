@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ServiceRequest extends Model
 {
     public const TYPES = [
-        'thesis_build' => 'Thesis: build a system',
+        'thesis_build' => 'Thesis: system consultation',
         'thesis_debug' => 'Thesis: debug my project',
         'math_tutor' => 'Math tutor (recorded walkthrough)',
         'programming_tutor' => 'Programming tutor (recorded walkthrough)',

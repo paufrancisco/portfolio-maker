@@ -149,12 +149,12 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
                     <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm">
                         <h3 class="text-xl font-semibold">Thesis Consultation</h3>
                         <p class="mt-2 flex-1 text-sm text-gray-600">
-                            Propose a system you want built, or ask for help debugging your existing project. Price is quoted after review.
+                            Get guidance on planning your system, or help debugging your existing project. Price is quoted after review.
                         </p>
                         <p class="mt-4 text-sm font-semibold text-gray-900">Quoted after review</p>
                         <form class="mt-5 space-y-3" @submit.prevent="submitThesis">
                             <select v-model="thesisForm.type" class="w-full rounded-lg border-gray-300 text-sm">
-                                <option value="thesis_build">Build a system</option>
+                                <option value="thesis_build">Guidance on my system</option>
                                 <option value="thesis_debug">Debug my project</option>
                             </select>
                             <input
