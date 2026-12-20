@@ -11,7 +11,7 @@ class RegistrationTest extends TestCase
 
     public function test_register_redirects_to_login(): void
     {
-        $this->get('/register')->assertRedirect('/login');
+        $this->get('/register')->assertRedirect('/admin/login');
     }
 
     public function test_password_registration_is_closed(): void

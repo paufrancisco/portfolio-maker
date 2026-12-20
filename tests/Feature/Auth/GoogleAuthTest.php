@@ -36,9 +36,9 @@ class GoogleAuthTest extends TestCase
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
     }
 
-    public function test_login_page_renders(): void
+    public function test_login_redirects_to_admin_login(): void
     {
-        $this->get('/login')->assertOk();
+        $this->get('/login')->assertRedirect('/admin/login');
     }
 
     public function test_redirect_goes_to_google(): void
