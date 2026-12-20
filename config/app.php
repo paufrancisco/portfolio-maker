@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Thesis Hub PH'),
+    'name' => env('APP_NAME', 'The Thesis Hub'),
 
     /*
     |--------------------------------------------------------------------------

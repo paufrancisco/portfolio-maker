@@ -45,7 +45,7 @@ function stars(n) {
     return '★'.repeat(n) + '☆'.repeat(5 - n);
 }
 
-const siteName = 'Thesis Hub PH';
+const siteName = 'The Thesis Hub';
 const contactEmail = 'francisco.pfa.pf@gmail.com';
 
 const thesisForm = useForm({ email: '', type: 'thesis_build' });

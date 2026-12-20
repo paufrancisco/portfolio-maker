@@ -3,7 +3,7 @@
 
     <div class="min-h-screen bg-gray-50 text-gray-800">
         <header class="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
-            <Link href="/" class="text-lg font-bold">Thesis Hub PH</Link>
+            <Link href="/" class="text-lg font-bold">The Thesis Hub</Link>
             <nav class="space-x-4 text-sm text-gray-600">
                 <Link href="/terms" class="hover:text-gray-900">Terms</Link>
                 <Link href="/privacy" class="hover:text-gray-900">Privacy</Link>
@@ -39,9 +39,9 @@ const docs = {
         title: 'Terms of Service',
         sections: [
             {
-                heading: 'About Thesis Hub PH',
+                heading: 'About The Thesis Hub',
                 text: [
-                    'Thesis Hub PH offers thesis consultation, tutoring through recorded walkthroughs, online portfolio pages, and a resume maker. By sending a request or creating an account you agree to these terms.',
+                    'The Thesis Hub offers thesis consultation, tutoring through recorded walkthroughs, online portfolio pages, and a resume maker. By sending a request or creating an account you agree to these terms.',
                 ],
             },
             {

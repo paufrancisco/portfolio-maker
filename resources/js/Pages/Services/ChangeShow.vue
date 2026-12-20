@@ -54,7 +54,7 @@ const formatDate = (iso) => (iso ? new Date(iso).toLocaleString() : '');
 
     <div class="min-h-screen bg-gray-50 text-gray-800">
         <header class="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
-            <Link href="/" class="text-lg font-bold">Thesis Hub PH</Link>
+            <Link href="/" class="text-lg font-bold">The Thesis Hub</Link>
             <Link :href="route('services.show', token)" class="text-sm text-gray-600 hover:text-gray-900">
                 Back to my request
             </Link>
