@@ -1,67 +1,3 @@
-<script setup>
-import { ref } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-
-defineProps({
-    canLogin: Boolean,
-    canRegister: Boolean,
-    reviews: { type: Array, default: () => [] },
-    reviewStats: { type: Object, default: () => ({ count: 0, average: 0 }) },
-    portfolioPrice: { type: Number, default: null },
-});
-
-const showReviewForm = ref(false);
-const reviewSent = ref(false);
-const photoPreview = ref(null);
-
-const reviewForm = useForm({
-    name: '',
-    rating: 0,
-    comment: '',
-    photo: null,
-});
-
-function pickPhoto(event) {
-    const file = event.target.files[0] ?? null;
-    reviewForm.photo = file;
-    photoPreview.value = file ? URL.createObjectURL(file) : null;
-}
-
-function submitReview() {
-    reviewForm.post(route('reviews.store'), {
-        forceFormData: true,
-        preserveScroll: true,
-        onSuccess: () => {
-            reviewForm.reset();
-            photoPreview.value = null;
-            showReviewForm.value = false;
-            reviewSent.value = true;
-        },
-    });
-}
-
-function stars(n) {
-    return '★'.repeat(n) + '☆'.repeat(5 - n);
-}
-
-const siteName = 'The Thesis Hub';
-const contactEmail = 'francisco.pfa.pf@gmail.com';
-
-const thesisForm = useForm({ email: '', type: 'thesis_build' });
-const tutorForm = useForm({ email: '', type: 'math_tutor' });
-
-const steps = [
-    { n: 1, title: 'Tell us what you need', text: 'Pick a service and enter your email. Thesis help and tutoring need no account.' },
-    { n: 2, title: 'Review and pay', text: 'For thesis help and tutoring we send a price first. You pay by QR and upload your proof.' },
-    { n: 3, title: 'Get your result', text: 'Your video and files arrive by email.' },
-];
-
-
-
-const submitThesis = () => thesisForm.get('/services/request');
-const submitTutor = () => tutorForm.get('/services/request');
-</script>
-
 <template>
     <Head title="Home" />
 
@@ -71,39 +7,48 @@ const submitTutor = () => tutorForm.get('/services/request');
             <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
                 <a href="#top" class="text-lg font-bold">{{ siteName }}</a>
                 <nav class="hidden items-center gap-6 text-sm text-gray-600 md:flex">
-                    <a href="#services" class="hover:text-gray-900">Services</a>
-                    <a href="#how" class="hover:text-gray-900">How it works</a>
-                    <a href="#faq" class="hover:text-gray-900">FAQ</a>
-                    <a href="#reviews" class="hover:text-gray-900">Reviews</a>
+                    <a href="#services" class="hover:text-blue-700">Services</a>
+                    <a href="#how" class="hover:text-blue-700">How it works</a>
+                    <a href="#faq" class="hover:text-blue-700">FAQ</a>
+                    <a href="#reviews" class="hover:text-blue-700">Reviews</a>
                 </nav>
                 <div class="flex items-center gap-4 text-sm">
-                    <Link v-if="canLogin" href="/login" class="text-gray-600 hover:text-gray-900">Log in</Link>
-                    <a href="#services" class="rounded-lg bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-700">
-                        Get started
-                    </a>
+                    <Link v-if="canLogin" href="/login" class="text-gray-600 hover:text-blue-700">Log in</Link>
                 </div>
             </div>
         </header>
 
         <main id="top">
             <!-- Hero -->
-            <section class="bg-gradient-to-b from-gray-50 to-white">
-                <div class="mx-auto max-w-4xl px-6 py-16 text-center sm:py-24">
-                    <p class="text-sm font-medium uppercase tracking-wide text-blue-600">Made for students and graduates</p>
-                    <h1 class="mt-4 text-4xl font-bold leading-tight sm:text-5xl">
-                        Thesis help and math tutoring for students.
-                    </h1>
-                    <p class="mx-auto mt-5 max-w-2xl text-lg text-gray-600">
-                        Choose what you need, enter your email, and we take it from there. No account needed.
-                    </p>
-                    <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                        <a href="#services" class="rounded-lg bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-500">
-                            Get started
-                        </a>
-                        <a href="#how" class="rounded-lg border px-6 py-3 font-medium text-gray-700 hover:bg-gray-50">
-                            See how it works
+            <section class="relative overflow-hidden bg-gradient-to-br from-white via-blue-50 to-blue-100">
+                <div class="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-200/50"></div>
+                <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-widest text-blue-700">Made for students and graduates</p>
+                        <h1 class="mt-4 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
+                            Thesis help and <span class="text-blue-700">math tutoring</span> for students.
+                        </h1>
+                        <p class="mt-5 text-lg text-gray-600">Choose what you need, enter your email, and we take it from there.</p>
+                        <ul class="mt-6 space-y-3 text-slate-700">
+                            <li>✅ No account needed</li>
+                            <li>✅ Price is quoted before you pay</li>
+                            <li>✅ Results sent to your email</li>
+                        </ul>
+                        <a href="#how" class="mt-8 inline-block rounded-xl border border-blue-200 bg-white px-6 py-3 font-medium text-blue-700 transition hover:-translate-y-0.5 hover:shadow-lg">
+                            See how it works →
                         </a>
                     </div>
+                    <svg class="hero-art mx-auto w-full max-w-md transition duration-500 hover:scale-105" viewBox="0 0 400 320" role="img" aria-label="Open book with math symbols">
+                        <circle cx="200" cy="160" r="140" fill="#dbeafe" />
+                        <path d="M200 120 C160 95 110 95 80 110 V240 C110 225 160 225 200 250 Z" fill="#fff" stroke="#1d4ed8" stroke-width="5" />
+                        <path d="M200 120 C240 95 290 95 320 110 V240 C290 225 240 225 200 250 Z" fill="#fff" stroke="#1d4ed8" stroke-width="5" />
+                        <path d="M105 140 H175 M105 165 H175 M105 190 H160 M225 140 H295 M225 165 H295 M225 190 H280" stroke="#93c5fd" stroke-width="6" stroke-linecap="round" />
+                        <g fill="#1d4ed8" font-size="40" font-weight="700">
+                            <text x="70" y="70">π</text>
+                            <text x="190" y="65">∑</text>
+                            <text x="310" y="80">√x</text>
+                        </g>
+                    </svg>
                 </div>
             </section>
 
@@ -112,7 +57,7 @@ const submitTutor = () => tutorForm.get('/services/request');
                 <div class="mx-auto grid max-w-6xl gap-4 px-6 py-6 text-center text-sm text-gray-600 sm:grid-cols-3">
                     <div v-if="reviewStats.count > 0">
                         <span class="text-amber-500">★</span>
-                        <span class="font-semibold text-gray-900">{{ reviewStats.average }}</span>
+                        <span class="font-semibold text-slate-900">{{ reviewStats.average }}</span>
                         from {{ reviewStats.count }} {{ reviewStats.count === 1 ? 'review' : 'reviews' }}
                     </div>
                     <div v-else>Every review is checked before it is shown</div>
@@ -128,12 +73,13 @@ const submitTutor = () => tutorForm.get('/services/request');
 
                 <div class="mt-10 grid gap-6 md:grid-cols-2">
                     <!-- Thesis consultation -->
-                    <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm">
+                    <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-2 hover:border-blue-300 hover:shadow-xl">
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-2xl">📘</div>
                         <h3 class="text-xl font-semibold">Thesis Consultation</h3>
                         <p class="mt-2 flex-1 text-sm text-gray-600">
                             Get guidance on planning your system, or help debugging your existing project. Price is quoted after review.
                         </p>
-                        <p class="mt-4 text-sm font-semibold text-gray-900">Quoted after review</p>
+                        <p class="mt-4 text-sm font-semibold text-slate-900">Quoted after review</p>
                         <form class="mt-5 space-y-3" @submit.prevent="submitThesis">
                             <select v-model="thesisForm.type" class="w-full rounded-lg border-gray-300 text-sm">
                                 <option value="thesis_build">Guidance on my system</option>
@@ -149,7 +95,7 @@ const submitTutor = () => tutorForm.get('/services/request');
                             <button
                                 type="submit"
                                 :disabled="thesisForm.processing"
-                                class="w-full rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+                                class="w-full rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-50"
                             >
                                 Request consultation
                             </button>
@@ -157,12 +103,13 @@ const submitTutor = () => tutorForm.get('/services/request');
                     </div>
 
                     <!-- Tutoring -->
-                    <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm">
+                    <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-2 hover:border-blue-300 hover:shadow-xl">
+                        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-2xl">📐</div>
                         <h3 class="text-xl font-semibold">Tutoring</h3>
                         <p class="mt-2 flex-1 text-sm text-gray-600">
                             Send your Math or Programming problem and get a screen-recorded walkthrough with voice-over. Price is quoted after review.
                         </p>
-                        <p class="mt-4 text-sm font-semibold text-gray-900">Quoted after review</p>
+                        <p class="mt-4 text-sm font-semibold text-slate-900">Quoted after review</p>
                         <form class="mt-5 space-y-3" @submit.prevent="submitTutor">
                             <select v-model="tutorForm.type" class="w-full rounded-lg border-gray-300 text-sm">
                                 <option value="math_tutor">Math</option>
@@ -178,7 +125,7 @@ const submitTutor = () => tutorForm.get('/services/request');
                             <button
                                 type="submit"
                                 :disabled="tutorForm.processing"
-                                class="w-full rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+                                class="w-full rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-50"
                             >
                                 Send my problem
                             </button>
@@ -190,17 +137,36 @@ const submitTutor = () => tutorForm.get('/services/request');
             </section>
 
             <!-- How it works -->
-            <section id="how" class="scroll-mt-20 bg-gray-50">
-                <div class="mx-auto max-w-5xl px-6 py-16">
-                    <h2 class="text-center text-3xl font-bold">How it works</h2>
-                    <div class="mt-10 grid gap-8 sm:grid-cols-3">
-                        <div v-for="s in steps" :key="s.n" class="text-center">
-                            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-lg font-bold text-white">
-                                {{ s.n }}
+            <section id="how" class="scroll-mt-20 bg-blue-50">
+                <div class="mx-auto max-w-6xl px-6 py-16">
+                    <p class="text-sm font-semibold uppercase tracking-widest text-blue-700">How it works</p>
+                    <h2 class="mt-3 max-w-2xl text-3xl font-extrabold text-slate-900 sm:text-4xl">
+                        From request to result in <span class="text-blue-700">four clear steps</span>
+                    </h2>
+                    <div class="mt-12 grid gap-8 sm:grid-cols-4">
+                        <div v-for="s in steps" :key="s.n" class="group">
+                            <div class="flex items-center">
+                                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-blue-300 bg-white text-lg font-bold text-blue-700 transition duration-300 group-hover:scale-110 group-hover:border-blue-700 group-hover:bg-blue-700 group-hover:text-white">
+                                    {{ s.n }}
+                                </div>
+                                <div v-if="s.n < steps.length" class="how-line ml-2 hidden flex-1 border-t-2 border-dashed border-blue-300 sm:block"></div>
                             </div>
-                            <h3 class="mt-4 font-semibold">{{ s.title }}</h3>
+                            <h3 class="mt-4 font-semibold text-slate-900">{{ s.title }}</h3>
                             <p class="mt-2 text-sm text-gray-600">{{ s.text }}</p>
                         </div>
+                    </div>
+                    <div class="mt-12 flex flex-col gap-5 rounded-2xl border border-blue-200 bg-white p-6 transition hover:shadow-lg md:flex-row md:items-center md:justify-between">
+                        <div>
+                            <h3 class="font-semibold text-slate-900">What to send for a quick quote</h3>
+                            <div class="mt-3 flex flex-wrap gap-2 text-sm">
+                                <span v-for="item in ['Service', 'Topic or problem', 'Deadline', 'Files (if any)']" :key="item" class="rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 transition hover:border-blue-400">
+                                    {{ item }}
+                                </span>
+                            </div>
+                        </div>
+                        <a href="#services" class="rounded-xl bg-blue-700 px-6 py-3 text-center font-medium text-white transition hover:-translate-y-0.5 hover:bg-blue-600 hover:shadow-lg">
+                            Choose a service
+                        </a>
                     </div>
                 </div>
             </section>
@@ -218,7 +184,7 @@ const submitTutor = () => tutorForm.get('/services/request');
                     <div class="mt-6 text-center">
                         <button
                             type="button"
-                            class="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-700"
+                            class="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-600"
                             @click="showReviewForm = true; reviewSent = false"
                         >
                             Add review
@@ -229,7 +195,7 @@ const submitTutor = () => tutorForm.get('/services/request');
                     </div>
 
                     <div v-if="reviews.length" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        <div v-for="(r, i) in reviews" :key="i" class="rounded-2xl border bg-white p-5 shadow-sm">
+                        <div v-for="(r, i) in reviews" :key="i" class="rounded-2xl border bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                             <p class="text-amber-500">{{ stars(r.rating) }}</p>
                             <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ r.comment }}</p>
                             <a v-if="r.photo_url" :href="r.photo_url" target="_blank" rel="noopener" class="mt-3 block">
@@ -296,7 +262,7 @@ const submitTutor = () => tutorForm.get('/services/request');
                         <button
                             type="submit"
                             :disabled="reviewForm.processing"
-                            class="w-full rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+                            class="w-full rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-50"
                         >
                             Submit review
                         </button>
@@ -336,11 +302,11 @@ const submitTutor = () => tutorForm.get('/services/request');
             </section>
 
             <!-- Final call to action -->
-            <section class="bg-gray-900">
+            <section class="bg-blue-700">
                 <div class="mx-auto max-w-3xl px-6 py-16 text-center text-white">
                     <h2 class="text-3xl font-bold">Ready to get started?</h2>
-                    <p class="mt-3 text-gray-300">Pick a service, enter your email, and we will take it from there.</p>
-                    <a href="#services" class="mt-6 inline-block rounded-lg bg-white px-6 py-3 font-medium text-gray-900 hover:bg-gray-100">
+                    <p class="mt-3 text-blue-100">Pick a service, enter your email, and we will take it from there.</p>
+                    <a href="#services" class="mt-6 inline-block rounded-lg bg-white px-6 py-3 font-medium text-blue-700 hover:bg-blue-50">
                         Choose a service
                     </a>
                 </div>
@@ -352,11 +318,76 @@ const submitTutor = () => tutorForm.get('/services/request');
             <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-gray-500 sm:flex-row">
                 <span>© {{ new Date().getFullYear() }} {{ siteName }}</span>
                 <span class="space-x-4">
-                    <Link href="/terms" class="hover:text-gray-900">Terms</Link>
-                    <Link href="/privacy" class="hover:text-gray-900">Privacy</Link>
+                    <Link href="/terms" class="hover:text-blue-700">Terms</Link>
+                    <Link href="/privacy" class="hover:text-blue-700">Privacy</Link>
                 </span>
-                <a :href="`mailto:${contactEmail}`" class="hover:text-gray-900">Contact: {{ contactEmail }}</a>
+                <a :href="`mailto:${contactEmail}`" class="hover:text-blue-700">Contact: {{ contactEmail }}</a>
             </div>
         </footer>
     </div>
 </template>
+
+<script setup>
+import { ref } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+
+defineProps({
+    canLogin: Boolean,
+    canRegister: Boolean,
+    reviews: { type: Array, default: () => [] },
+    reviewStats: { type: Object, default: () => ({ count: 0, average: 0 }) },
+    portfolioPrice: { type: Number, default: null },
+});
+
+const showReviewForm = ref(false);
+const reviewSent = ref(false);
+const photoPreview = ref(null);
+
+const reviewForm = useForm({
+    name: '',
+    rating: 0,
+    comment: '',
+    photo: null,
+});
+
+function pickPhoto(event) {
+    const file = event.target.files[0] ?? null;
+    reviewForm.photo = file;
+    photoPreview.value = file ? URL.createObjectURL(file) : null;
+}
+
+function submitReview() {
+    reviewForm.post(route('reviews.store'), {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            reviewForm.reset();
+            photoPreview.value = null;
+            showReviewForm.value = false;
+            reviewSent.value = true;
+        },
+    });
+}
+
+function stars(n) {
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+const siteName = 'The Thesis Hub';
+const contactEmail = 'francisco.pfa.pf@gmail.com';
+
+const thesisForm = useForm({ email: '', type: 'thesis_build' });
+const tutorForm = useForm({ email: '', type: 'math_tutor' });
+
+const steps = [
+    { n: 1, title: 'Send your request', text: 'Pick a service and enter your email. No account needed.' },
+    { n: 2, title: 'Get a quote', text: 'We review your request and send you a price.' },
+    { n: 3, title: 'Pay by QR', text: 'Upload your proof of payment and we confirm it.' },
+    { n: 4, title: 'Get your result', text: 'Your video and files arrive by email.' },
+];
+
+
+
+const submitThesis = () => thesisForm.get('/services/request');
+const submitTutor = () => tutorForm.get('/services/request');
+</script>

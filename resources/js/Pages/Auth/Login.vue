@@ -33,7 +33,7 @@ const submit = () => {
     <GuestLayout>
         <Head title="Log in" />
 
-        <h1 class="text-lg font-semibold text-gray-900">Log in</h1>
+        <h1 class="text-xl font-bold text-slate-900">Log in</h1>
         <p class="mt-1 text-sm text-gray-600">
             Use the username and password we emailed you after your request.
         </p>
@@ -85,7 +85,7 @@ const submit = () => {
                 <Link
                     v-if="canResetPassword"
                     :href="route('password.request')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900"
+                    class="rounded-md text-sm text-gray-600 underline hover:text-blue-700"
                 >
                     Forgot your password?
                 </Link>
