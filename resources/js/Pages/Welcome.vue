@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import SamplePreview from '@/Components/SamplePreview.vue';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineProps({
     canLogin: Boolean,
@@ -50,33 +49,17 @@ const contactEmail = 'francisco.pfa.pf@gmail.com';
 
 const thesisForm = useForm({ email: '', type: 'thesis_build' });
 const tutorForm = useForm({ email: '', type: 'math_tutor' });
-const portfolioForm = useForm({ email: '', mode: 'upload' });
-const resumeForm = useForm({ email: '' });
 
 const steps = [
     { n: 1, title: 'Tell us what you need', text: 'Pick a service and enter your email. Thesis help and tutoring need no account.' },
     { n: 2, title: 'Review and pay', text: 'For thesis help and tutoring we send a price first. You pay by QR and upload your proof.' },
-    { n: 3, title: 'Get your result', text: 'Your portfolio goes live, or your video and files arrive by email.' },
+    { n: 3, title: 'Get your result', text: 'Your video and files arrive by email.' },
 ];
 
-const portfolioTemplates = [
-    { key: 'professional', name: 'Professional', desc: 'Clean and corporate.', swatch: 'bg-gray-800' },
-    { key: 'pink', name: 'Pink Elegance', desc: 'Soft and stylish.', swatch: 'bg-pink-500' },
-    { key: 'blue', name: 'Blue Developer', desc: 'Built for developers.', swatch: 'bg-blue-600' },
-    { key: 'showcase', name: 'Showcase', desc: 'Big photo, bold projects.', swatch: 'bg-orange-500' },
-    { key: 'minimal', name: 'Minimal', desc: 'One quiet column.', swatch: 'bg-emerald-600' },
-    { key: 'editorial', name: 'Editorial', desc: 'Serif, magazine style.', swatch: 'bg-amber-800' },
-];
 
-const resumeTemplates = [
-    { key: 'classic', name: 'Classic', desc: 'One column, traditional.', swatch: 'bg-gray-700' },
-    { key: 'modern', name: 'Modern', desc: 'Two columns with a sidebar.', swatch: 'bg-indigo-600' },
-    { key: 'minimal', name: 'Minimal', desc: 'Simple and ATS-friendly.', swatch: 'bg-emerald-600' },
-];
 
 const submitThesis = () => thesisForm.get('/services/request');
 const submitTutor = () => tutorForm.get('/services/request');
-const submitPortfolio = () => router.get('/register', { email: portfolioForm.email });
 </script>
 
 <template>
@@ -89,7 +72,6 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
                 <a href="#top" class="text-lg font-bold">{{ siteName }}</a>
                 <nav class="hidden items-center gap-6 text-sm text-gray-600 md:flex">
                     <a href="#services" class="hover:text-gray-900">Services</a>
-                    <a href="#templates" class="hover:text-gray-900">Templates</a>
                     <a href="#how" class="hover:text-gray-900">How it works</a>
                     <a href="#faq" class="hover:text-gray-900">FAQ</a>
                     <a href="#reviews" class="hover:text-gray-900">Reviews</a>
@@ -109,7 +91,7 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
                 <div class="mx-auto max-w-4xl px-6 py-16 text-center sm:py-24">
                     <p class="text-sm font-medium uppercase tracking-wide text-blue-600">Made for students and graduates</p>
                     <h1 class="mt-4 text-4xl font-bold leading-tight sm:text-5xl">
-                        Thesis help and tutoring for students. Plus tools for your portfolio and resume.
+                        Thesis help and math tutoring for students.
                     </h1>
                     <p class="mx-auto mt-5 max-w-2xl text-lg text-gray-600">
                         Choose what you need, enter your email, and we take it from there. No account needed.
@@ -205,49 +187,6 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
 
                 </div>
 
-                <h3 class="mt-14 text-center text-lg font-semibold text-gray-700">More tools</h3>
-                <div class="mt-5 grid gap-6 md:grid-cols-2">
-                    <!-- Online portfolio -->
-                    <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm">
-                        <h3 class="text-xl font-semibold">Online Portfolio</h3>
-                        <p class="mt-2 text-sm text-gray-600">
-                            Pick a template, add your details, and publish your own portfolio page.
-                        </p>
-                        <p class="mt-4 text-sm font-semibold text-gray-900">{{ portfolioPrice ? 'PHP ' + Number(portfolioPrice).toLocaleString() + ' to publish' : 'Contact for price' }}</p>
-                        <form class="mt-4 flex flex-1 flex-col space-y-3" @submit.prevent="submitPortfolio">
-                            <input
-                                v-model="portfolioForm.email"
-                                type="email"
-                                required
-                                placeholder="you@example.com"
-                                class="w-full rounded-lg border-gray-300 text-sm"
-                            />
-                            <p v-if="portfolioForm.errors.email" class="text-xs text-red-600">{{ portfolioForm.errors.email }}</p>
-                            <p class="text-xs text-gray-500">You will create a free account next.</p>
-                            <button
-                                type="submit"
-                                :disabled="portfolioForm.processing"
-                                class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
-                            >
-                                Build my portfolio
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Resume maker -->
-                    <div class="flex flex-col rounded-2xl border bg-white p-6 shadow-sm">
-                        <h3 class="text-xl font-semibold">Resume Maker</h3>
-                        <p class="mt-2 flex-1 text-sm text-gray-600">
-                            Choose a resume template, fill up your details, and get a ready-to-send resume.
-                        </p>
-                        <p class="mt-4 text-sm font-semibold text-gray-900">Free</p>
-                        <span
-                            class="mt-5 block w-full cursor-not-allowed rounded-lg bg-gray-200 px-4 py-2 text-center text-sm font-medium text-gray-500"
-                        >
-                            Coming soon
-                        </span>
-                    </div>
-                </div>
             </section>
 
             <!-- How it works -->
@@ -261,41 +200,6 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
                             </div>
                             <h3 class="mt-4 font-semibold">{{ s.title }}</h3>
                             <p class="mt-2 text-sm text-gray-600">{{ s.text }}</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Templates -->
-            <section id="templates" class="mx-auto max-w-6xl scroll-mt-20 px-6 py-16">
-                <h2 class="text-center text-3xl font-bold">Templates</h2>
-
-                <h3 class="mt-10 text-center text-lg font-semibold">Portfolio templates</h3>
-                <div class="mt-5 grid gap-4 sm:grid-cols-3">
-                    <div
-                        v-for="t in portfolioTemplates"
-                        :key="t.key"
-                        class="overflow-hidden rounded-2xl border bg-white shadow-sm"
-                    >
-                        <SamplePreview :src="`/samples/portfolio/${t.key}`" :label="t.name" :design-width="1200" height-class="h-48" />
-                        <div class="p-4">
-                            <h4 class="font-medium">{{ t.name }}</h4>
-                            <p class="mt-1 text-xs text-gray-500">{{ t.desc }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <h3 class="mt-12 text-center text-lg font-semibold">Resume templates</h3>
-                <div class="mt-5 grid gap-4 sm:grid-cols-3">
-                    <div
-                        v-for="t in resumeTemplates"
-                        :key="t.key"
-                        class="overflow-hidden rounded-2xl border bg-white shadow-sm"
-                    >
-                        <SamplePreview :src="`/samples/resume/${t.key}`" :label="t.name" :design-width="820" height-class="h-64" />
-                        <div class="p-4">
-                            <h4 class="font-medium">{{ t.name }}</h4>
-                            <p class="mt-1 text-xs text-gray-500">{{ t.desc }}</p>
                         </div>
                     </div>
                 </div>
@@ -418,15 +322,7 @@ const submitPortfolio = () => router.get('/register', { email: portfolioForm.ema
                     </details>
                     <details class="rounded-xl border bg-white p-4 shadow-sm">
                         <summary class="cursor-pointer font-medium">Do I need an account?</summary>
-                        <p class="mt-2 text-sm text-gray-600">Not for thesis help or tutoring. You get a private link by email to follow your request. For the online portfolio and the resume maker you register with your email and password.</p>
-                    </details>
-                    <details class="rounded-xl border bg-white p-4 shadow-sm">
-                        <summary class="cursor-pointer font-medium">Can I change my portfolio after it is published?</summary>
-                        <p class="mt-2 text-sm text-gray-600">Yes. Your edits stay as a draft until you request an update, so visitors keep seeing the published version. The template is locked after you publish.</p>
-                    </details>
-                    <details class="rounded-xl border bg-white p-4 shadow-sm">
-                        <summary class="cursor-pointer font-medium">Is the resume maker really free?</summary>
-                        <p class="mt-2 text-sm text-gray-600">Yes, for now. Choose a template, fill in the form and download a PDF. Word export and a cover letter may come later.</p>
+                        <p class="mt-2 text-sm text-gray-600">Not for thesis help or tutoring. You get a private link by email to follow your request.</p>
                     </details>
                     <details class="rounded-xl border bg-white p-4 shadow-sm">
                         <summary class="cursor-pointer font-medium">Can I get a refund?</summary>
